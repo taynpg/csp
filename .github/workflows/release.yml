@@ -16,6 +16,11 @@ on:
 permissions:
   contents: write
 
+# 同一 tag 反复触发时自动取消旧 run，避免 macOS runner 排队堆积
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: 构建 ${{ matrix.name }}
@@ -29,7 +34,9 @@ jobs:
           - name: Windows x64
             os: windows-latest
           - name: macOS universal
-            os: macos-latest
+            # Intel macOS runner 池容量比 macos-latest(arm64) 宽松；
+            # 下面用 CMAKE_OSX_ARCHITECTURES=x86_64;arm64 交叉编译 universal 包
+            os: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
