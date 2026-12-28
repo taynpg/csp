@@ -1,10 +1,35 @@
 #include "util.h"
 #include <regex>
 #include <cmath>
+#include <mutex>
 
 using namespace std;
 
 namespace tyme::util {
+    namespace {
+        constexpr size_t CACHE_CAPACITY = 13;
+        vector<pair<double, double>> QI_CACHE;
+        vector<pair<double, double>> SHUO_CACHE;
+        mutex CACHE_LOCK;
+
+        bool find_cache(const vector<pair<double, double>> &cache, const double key, double &value) {
+            for (const auto &[k, v]: cache) {
+                if (k == key) {
+                    value = v;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void put_cache(vector<pair<double, double>> &cache, const double key, const double value) {
+            if (cache.size() >= CACHE_CAPACITY) {
+                cache.erase(cache.begin());
+            }
+            cache.emplace_back(key, value);
+        }
+    }
+
     const double ShouXingUtil::PI_2 = 2 * M_PI;
 
     const double ShouXingUtil::ONE_THIRD = 1.0 / 3;
@@ -634,12 +659,36 @@ namespace tyme::util {
         return d;
     }
 
-    double ShouXingUtil::calc_shuo(double jd) {
-        return calc(false, jd, SHUO_KB, 14, SB);
+    double ShouXingUtil::calc_shuo(const double jd) {
+        double d;
+        {
+            lock_guard<mutex> lock(CACHE_LOCK);
+            if (find_cache(SHUO_CACHE, jd, d)) {
+                return d;
+            }
+        }
+        d = calc(false, jd, SHUO_KB, 14, SB);
+        {
+            lock_guard<mutex> lock(CACHE_LOCK);
+            put_cache(SHUO_CACHE, jd, d);
+        }
+        return d;
     }
 
-    double ShouXingUtil::calc_qi(double jd) {
-        return calc(true, jd, QI_KB, 7, QB);
+    double ShouXingUtil::calc_qi(const double jd) {
+        double d;
+        {
+            lock_guard<mutex> lock(CACHE_LOCK);
+            if (find_cache(QI_CACHE, jd, d)) {
+                return d;
+            }
+        }
+        d = calc(true, jd, QI_KB, 7, QB);
+        {
+            lock_guard<mutex> lock(CACHE_LOCK);
+            put_cache(QI_CACHE, jd, d);
+        }
+        return d;
     }
 
     double ShouXingUtil::qi_accurate(const double w) {

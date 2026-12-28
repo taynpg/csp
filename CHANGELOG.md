@@ -1,5 +1,47 @@
 # 更新日志
 
+## v1.6.1（2026-12-28）
+
+本版本为维护版：**命令行参数、排盘逻辑、文本/JSON 结构与 v1.6.0 兼容**，主要是升级内置日历库 tyme4cpp 并保留本地性能优化。
+
+### 一、日历库升级：tyme4cpp v1.2.0 → v1.2.3
+
+- 同步上游 v1.2.3 源码，包含 v1.2.1~v1.2.3 的修复与优化：
+  - 修复公历时刻获取节气时，交节精确时刻落在前一日晚间、交节后至午夜仍返回上一个节气的问题；
+  - 修复 GCC 15.2.0 编译问题；
+  - 修复 1582 年 10 月公历月获取日列表报错、事件名含正则特殊字符 / 互为前缀 / 单字符 / 负顺延天数导致的异常；
+  - 优化批量公农历转换与时辰干支性能，消除太岁方位、黄道黑道十二神、二十八宿的重复计算；
+  - `get_month_with_leap()` 更名为 `get_month_value()`（旧名保留并标记废弃）。
+- 本地优化已在 v1.2.3 上重新套用，完整变动说明、性能数据与后续重放锚点见 **[tyme4cpp/OPTIMIZATION.md](https://github.com/taynpg/csp/blob/v1.6.1/tyme4cpp/OPTIMIZATION.md)**：
+  - 两处默认 Provider 改为静态实例，修复进程生命周期内的内存泄漏；
+  - `LoopTyme::names` 指针化，消除每个实例对整个名称表的按值拷贝；
+  - 线程安全 `MemoCache` 接入 5 处天文/闰月热点（`get_new_moon` 直接复用 v1.2.3 自带的 `NEW_MOON_CACHE`）；
+  - 6 处 `equals` 改为直接比较字段/索引，避免构造临时字符串；
+  - 清理 MSVC `/W4` 的 3 处告警（两处 `size_t` 窄化 C4267、一处局部变量遮蔽 `MonthUnit::month` C4458），排盘结果不变。
+- 同步更新快照中的版本号字符串与 `export/python3/setup.py` 版本号。
+
+### 二、验证
+
+- MSYS2 Clang64（clang++ 23.1.7）构建零告警，`ctest` 全部通过；
+- 上游 tyme4cpp v1.2.3 测试套件在优化后源码上全部通过（1099 assertions / 453 test cases）；
+- 720 个日期 × 4 种盘式共 2880 组 CLI 输出，除版本号字符串外与 v1.6.0 基线逐字节一致，排盘结果无回归。
+
+### 三、发布产物
+
+推到 `v1.6.1` 标签后由 GitHub Actions 自动构建（三平台并行、构建前跑完整测试）：
+
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows x64 | `csp-v1.6.1-msvc.x86_64.64Bit.exe` | NSIS 安装包，装完自动加入 PATH，带卸载项 |
+| Windows x64 | `csp-v1.6.1-msvc.x86_64.64Bit.zip` | 解压即用 |
+| Linux x86_64 | `csp_1.6.1_amd64.deb` | `sudo dpkg -i` 或 `sudo apt install ./csp_1.6.1_amd64.deb` |
+| Linux x86_64 | `csp-v1.6.1-gnu.x86_64.64Bit.tar.gz` | 解压后把 `csp` 放进 `PATH` |
+| macOS | `csp-v1.6.1-clang.universal.tar.gz` | 同时支持 Intel 与 Apple Silicon，未签名 |
+
+另附 `SHA256SUMS.txt`。
+
+---
+
 ## v1.6.0（2026-10-19）
 
 本版本以工程化重构为主：**命令行参数、排盘输出格式、JSON 结构均保持兼容**，但 C++ 接口有破坏性重命名。

@@ -74,9 +74,9 @@ cpack --config build/CPackConfig.cmake -B dist
 
 | 平台 | 生成器 | 产物 |
 | --- | --- | --- |
-| Windows | `NSIS64`、`ZIP` | `csp-v1.6.0-msvc.x86_64.64Bit.exe`（安装包，装完自动加 PATH）、同名 `.zip`（解压即用） |
-| Linux | `DEB`、`TGZ` | `csp_1.6.0_amd64.deb`（`dpkg -i` 直接装）、`csp-v1.6.0-gnu.x86_64.64Bit.tar.gz` |
-| macOS | `TGZ` | `csp-v1.6.0-clang.universal.tar.gz`（Intel + Apple Silicon 通用） |
+| Windows | `NSIS64`、`ZIP` | `csp-v1.6.1-msvc.x86_64.64Bit.exe`（安装包，装完自动加 PATH）、同名 `.zip`（解压即用） |
+| Linux | `DEB`、`TGZ` | `csp_1.6.1_amd64.deb`（`dpkg -i` 直接装）、`csp-v1.6.1-gnu.x86_64.64Bit.tar.gz` |
+| macOS | `TGZ` | `csp-v1.6.1-clang.universal.tar.gz`（Intel + Apple Silicon 通用） |
 
 Windows 上打 NSIS 安装包需要 `makensis`（CI 里由 `choco install nsis` 提供）。
 

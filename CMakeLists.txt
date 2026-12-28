@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(csp VERSION 1.6.0 LANGUAGES CXX)
+project(csp VERSION 1.6.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -156,7 +156,7 @@ if(WIN32)
     set(CPACK_NSIS_PACKAGE_NAME "csp")
     set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
 elseif(UNIX AND NOT APPLE)
-    # .deb 用 Debian 惯例命名（csp_1.6.0_amd64.deb），可直接 dpkg -i
+    # .deb 用 Debian 惯例命名（csp_1.6.1_amd64.deb），可直接 dpkg -i
     set(CPACK_GENERATOR "DEB;TGZ")
     set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
     set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
